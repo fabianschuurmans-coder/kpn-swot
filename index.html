@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KPN – Interactive SWOT</title>
+  <style>
+    :root{
+      --bg:#0b1220; --panel:#111a2c; --muted:#8aa0bf; --ink:#e7eefc; --accent:#7cc4ff;
+      --s:#2ecc71; --w:#ff6b6b; --o:#57a0ff; --t:#f7b267;
+      --chip:#1a2742; --chip-br:#274169;
+    }
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#0b1220 0%,#0b1220 40%,#0d1530 100%);color:var(--ink)}
+    .wrap{max-width:1200px;margin:0 auto;padding:28px}
+    h1{font-size:clamp(24px,2.6vw,34px);margin:0 0 4px 0;letter-spacing:.3px}
+    .sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+    .bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:14px 0 20px}
+    .search{flex:1;min-width:220px;display:flex;align-items:center;background:var(--panel);border:1px solid #1c2743;border-radius:14px;padding:10px 12px;gap:10px}
+    .search input{all:unset;flex:1;color:var(--ink)}
+    .btn{border:1px solid #223256;background:#13203a;color:var(--ink);padding:10px 14px;border-radius:12px;cursor:pointer}
+    .btn:hover{border-color:#2c477a}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:14px}
+    @media (max-width:880px){.grid{grid-template-columns:1fr;grid-template-rows:auto}}
+    .quad{background:var(--panel);border:1px solid #1b2a4a;border-radius:18px;padding:16px 16px 20px;position:relative;overflow:hidden}
+    .quad h2{display:flex;align-items:center;gap:10px;margin:0 0 8px 0;font-size:18px}
+    .quad small{color:var(--muted)}
+    .badge{height:10px;width:10px;border-radius:50%}
+    .list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .chip{background:var(--chip);border:1px solid var(--chip-br);border-radius:999px;padding:8px 12px;cursor:pointer;transition:transform .12s ease}
+    .chip:hover{transform:translateY(-1px);}
+    .chip.hidden{display:none}
+    .muted{color:var(--muted)}
+    .foot{display:flex;gap:16px;align-items:center;margin-top:8px;color:var(--muted);font-size:12px}
+    .kbd{padding:1px 6px;border:1px solid #33496f;border-radius:6px;background:#0f1a31;color:#b9c7e0}
+    /* Modal */
+    .modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(4,8,16,.6);backdrop-filter:blur(4px);}
+    .modal.open{display:grid}
+    .card{max-width:680px;width:min(92vw,680px);background:#0e1527;border:1px solid #24365a;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .card header{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #1b2a40}
+    .card header h3{margin:0;font-size:18px}
+    .card main{padding:14px 18px 18px}
+    .close{cursor:pointer;padding:6px 10px;border-radius:10px;border:1px solid #28416d;background:#12203a}
+    .accent{color:var(--accent)}
+    .note{margin-top:10px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid #304a77;background:#0f1d37;color:var(--ink)}
+    .copy{margin-top:10px}
+    /* legend dots */
+    .dotS{background:var(--s)} .dotW{background:var(--w)} .dotO{background:var(--o)} .dotT{background:var(--t)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>KPN – Interactive SWOT</h1>
+    <div class="sub">Explore KPN’s strengths, weaknesses, opportunities and threats. Click any item for details, add your own notes, and filter with search.</div>
+
+    <div class="bar">
+      <div class="search" title="Type to filter (⌘/Ctrl + K)">🔎
+        <input id="q" placeholder="Filter items…" aria-label="Filter items" />
+      </div>
+      <button class="btn" id="expandAll">Expand all</button>
+      <button class="btn" id="collapseAll">Collapse all</button>
+      <button class="btn" id="darkToggle">Toggle contrast</button>
+    </div>
+
+    <section class="grid" id="swot">
+      <!-- Strengths -->
+      <article class="quad" data-section="Strengths" style="--theme:var(--s)">
+        <h2><span class="badge dotS"></span> Strengths <small class="muted">(click item for details)</small></h2>
+        <div class="list" role="list">
+          <span class="chip" data-detail="Market leader across mobile & broadband with high brand trust and loyalty (industry-leading NPS).">Market leadership & strong brand</span>
+          <span class="chip" data-detail="Owns nationwide fiber and top-tier mobile networks; controls quality end-to-end and monetizes via wholesale.">Extensive infrastructure ownership</span>
+          <span class="chip" data-detail="Full stack: mobile, fixed, TV, and ICT—enables one-stop bundles and higher customer lifetime value.">Converged, diversified portfolio</span>
+          <span class="chip" data-detail="Lean operations and steady cash flow fund ongoing fiber/5G investment and shareholder returns.">Financial stability & efficiency</span>
+          <span class="chip" data-detail="Recognized for sustainability; pragmatic innovation in network and digital service layers.">Innovation & sustainability leadership</span>
+        </div>
+        <div class="foot"><span class="kbd">S</span> Strengths • <span id="countS">5</span> items</div>
+      </article>
+
+      <!-- Weaknesses -->
+      <article class="quad" data-section="Weaknesses" style="--theme:var(--w)">
+        <h2><span class="badge dotW"></span> Weaknesses</h2>
+        <div class="list" role="list">
+          <span class="chip" data-detail="Single-country focus ties growth to Dutch market conditions and regulation.">Overdependence on Dutch market</span>
+          <span class="chip" data-detail="Mature market means low organic growth; disciplined but cautious innovation cadence.">Limited growth & cautious innovation</span>
+          <span class="chip" data-detail="Incumbent obligations (legacy copper, nationwide coverage) can inflate costs vs. lean challengers.">Higher cost base than challengers</span>
+          <span class="chip" data-detail="Premium, reliable image can feel less ‘edgy’ to some segments; brand modernization is ongoing.">Perceived lack of agility</span>
+          <span class="chip" data-detail="Complex mix of legacy IT and platforms increases change risk and slows delivery.">Complex legacy IT & network</span>
+        </div>
+        <div class="foot"><span class="kbd">W</span> Weaknesses • <span id="countW">5</span> items</div>
+      </article>
+
+      <!-- Opportunities -->
+      <article class="quad" data-section="Opportunities" style="--theme:var(--o)">
+        <h2><span class="badge dotO"></span> Opportunities</h2>
+        <div class="list" role="list">
+          <span class="chip" data-detail="Fiber-to-the-home and 5G enable premium tiers, low latency apps, and share gains vs. cable.">Monetize fiber & 5G</span>
+          <span class="chip" data-detail="Grow security, cloud, IoT and managed services, leveraging trusted local position.">Expand digital & IT services</span>
+          <span class="chip" data-detail="Increase multiproduct penetration; bundle content/value-add for stickiness and ARPU uplift.">Boost convergence & cross-sell</span>
+          <span class="chip" data-detail="Acquire niche ISPs/MVNOs/IT firms to fill gaps (e.g., value segment) and accelerate roadmaps.">Selective M&A</span>
+          <span class="chip" data-detail="Partner on national programs (public safety, smart cities, digital inclusion) to drive growth & goodwill.">Government & societal partnerships</span>
+        </div>
+        <div class="foot"><span class="kbd">O</span> Opportunities • <span id="countO">5</span> items</div>
+      </article>
+
+      <!-- Threats -->
+      <article class="quad" data-section="Threats" style="--theme:var(--t)">
+        <h2><span class="badge dotT"></span> Threats</h2>
+        <div class="list" role="list">
+          <span class="chip" data-detail="Aggressive pricing/promotions from Odido and VodafoneZiggo could pressure ARPU & churn.">Intense competition & price pressure</span>
+          <span class="chip" data-detail="Alt-fiber overbuilders, satellite & OTT comms can erode parts of the value chain.">Alternative networks & disruption</span>
+          <span class="chip" data-detail="Wholesale obligations, spectrum rules and consumer protections can limit pricing and flexibility.">Regulatory & policy changes</span>
+          <span class="chip" data-detail="Inflation, energy prices, supply chain issues affect rollout costs and timelines.">Macro & supply chain risks</span>
+          <span class="chip" data-detail="Shortage of AI/cyber/cloud talent slows transformation unless mitigated.">Talent constraints</span>
+        </div>
+        <div class="foot"><span class="kbd">T</span> Threats • <span id="countT">5</span> items</div>
+      </article>
+    </section>
+
+    <p class="sub" style="margin-top:16px">Tip: Press <span class="kbd">/</span> or <span class="kbd">⌘/Ctrl</span>+<span class="kbd">K</span> to focus search. Click an item to read or copy details. Use Expand/Collapse to toggle sections.</p>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <header>
+        <h3 id="mTitle">Detail</h3>
+        <button class="close" id="mClose" aria-label="Close">Close</button>
+      </header>
+      <main>
+        <div id="mBody" class="accent"></div>
+        <textarea id="mNote" class="note" placeholder="Add your note to tailor for KPN…"></textarea>
+        <div class="copy">
+          <button class="btn" id="copyText">Copy text</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const $ = (sel, parent=document) => parent.querySelector(sel);
+    const $$ = (sel, parent=document) => Array.from(parent.querySelectorAll(sel));
+
+    const input = $('#q');
+    const chips = $$('.chip');
+    function applyFilter(v){
+      const q = v.trim().toLowerCase();
+      chips.forEach(c=>{
+        const text = c.textContent.toLowerCase() + ' ' + (c.dataset.detail||'').toLowerCase();
+        c.classList.toggle('hidden', q && !text.includes(q));
+      });
+    }
+    input.addEventListener('input', e=>applyFilter(e.target.value));
+    window.addEventListener('keydown', (e)=>{
+      if((e.key==='k' && (e.metaKey||e.ctrlKey)) || e.key === '/'){e.preventDefault(); input.focus();}
+    });
+
+    const expandAllBtn = $('#expandAll');
+    const collapseAllBtn = $('#collapseAll');
+    expandAllBtn.addEventListener('click', ()=>{
+      $$('.quad').forEach(q=>q.removeAttribute('data-collapsed'));
+    });
+    collapseAllBtn.addEventListener('click', ()=>{
+      $$('.quad').forEach(q=>q.setAttribute('data-collapsed','1'));
+    });
+
+    $('#darkToggle').addEventListener('click', ()=>{
+      document.documentElement.style.setProperty('--panel', '#0c1526');
+      document.documentElement.style.setProperty('--chip', '#0f1c33');
+      document.documentElement.style.setProperty('--chip-br', '#22395e');
+      document.body.animate([{opacity:0.96},{opacity:1}],{duration:200});
+    });
+
+    const modal = $('#modal');
+    const mTitle = $('#mTitle');
+    const mBody = $('#mBody');
+    const mNote = $('#mNote');
+    const mClose = $('#mClose');
+    let lastFocus;
+
+    function openModal(title, detail){
+      lastFocus = document.activeElement;
+      mTitle.textContent = title;
+      mBody.textContent = detail;
+      mNote.value = localStorage.getItem('note:'+title) || '';
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden','false');
+      mNote.focus();
+    }
+    function closeModal(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden','true');
+      if(lastFocus) lastFocus.focus();
+    }
+
+    $$('.chip').forEach(chip=>{
+      chip.addEventListener('click', ()=>{
+        const section = chip.closest('.quad').dataset.section;
+        const title = `${section} — ${chip.textContent.trim()}`;
+        openModal(title, chip.dataset.detail || chip.textContent);
+      });
+      chip.setAttribute('title','Click to read more');
+    });
+
+    mClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e)=>{ if(e.target === modal) closeModal(); });
+    window.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && modal.classList.contains('open')) closeModal(); });
+
+    mNote.addEventListener('input', ()=>{
+      const key = 'note:'+mTitle.textContent;
+      localStorage.setItem(key, mNote.value);
+    });
+
+    $('#copyText').addEventListener('click', ()=>{
+      const txt = `• ${mTitle.textContent}\n${mBody.textContent}\n\nNote: ${mNote.value}`;
+      navigator.clipboard.writeText(txt).then(()=>{
+        const btn = $('#copyText');
+        const old = btn.textContent; btn.textContent='Copied!';
+        setTimeout(()=>btn.textContent=old, 900);
+      });
+    });
+
+    function refreshCounts(){
+      $('#countS').textContent = $$('.quad[data-section="Strengths"] .chip').length;
+      $('#countW').textContent = $$('.quad[data-section="Weaknesses"] .chip').length;
+      $('#countO').textContent = $$('.quad[data-section="Opportunities"] .chip').length;
+      $('#countT').textContent = $$('.quad[data-section="Threats"] .chip').length;
+    }
+    refreshCounts();
+  </script>
+</body>
+</html>
